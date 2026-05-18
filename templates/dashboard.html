@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Assignment 1</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>📊 Assignment 1 Dashboard</h1>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <section class="dashboard">
+            <h2>Model Performance Metrics</h2>
+            
+            <div class="metrics-grid">
+                <!-- CSV Model Metrics -->
+                <div class="metric-card">
+                    <h3>🎯 CSV Model (Titanic)</h3>
+                    <div class="metric">
+                        <span class="metric-label">Accuracy:</span>
+                        <span class="metric-value" id="csv-accuracy">-</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Precision:</span>
+                        <span class="metric-value" id="csv-precision">-</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Recall:</span>
+                        <span class="metric-value" id="csv-recall">-</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">F1-Score:</span>
+                        <span class="metric-value" id="csv-f1">-</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">ROC-AUC:</span>
+                        <span class="metric-value" id="csv-roc">-</span>
+                    </div>
+                </div>
+
+                <!-- MNIST Model Metrics -->
+                <div class="metric-card">
+                    <h3>🎯 MNIST Model (Digits)</h3>
+                    <div class="metric">
+                        <span class="metric-label">Accuracy:</span>
+                        <span class="metric-value" id="mnist-accuracy">-</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Precision:</span>
+                        <span class="metric-value" id="mnist-precision">-</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Recall:</span>
+                        <span class="metric-value" id="mnist-recall">-</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">F1-Score:</span>
+                        <span class="metric-value" id="mnist-f1">-</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">ROC-AUC:</span>
+                        <span class="metric-value" id="mnist-roc">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confusion Matrices -->
+            <div class="row">
+                <div class="card">
+                    <h3>📋 CSV Confusion Matrix</h3>
+                    <div id="csv-cm"></div>
+                </div>
+                <div class="card">
+                    <h3>📋 MNIST Confusion Matrix</h3>
+                    <div id="mnist-cm"></div>
+                </div>
+            </div>
+
+            <!-- Comparison Table -->
+            <div class="card">
+                <h3>📊 Model Comparison</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>CSV (Titanic)</th>
+                            <th>MNIST (Digits)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparison-tbody">
+                        <tr>
+                            <td>Accuracy</td>
+                            <td id="comp-csv-acc">-</td>
+                            <td id="comp-mnist-acc">-</td>
+                        </tr>
+                        <tr>
+                            <td>Precision</td>
+                            <td id="comp-csv-prec">-</td>
+                            <td id="comp-mnist-prec">-</td>
+                        </tr>
+                        <tr>
+                            <td>Recall</td>
+                            <td id="comp-csv-rec">-</td>
+                            <td id="comp-mnist-rec">-</td>
+                        </tr>
+                        <tr>
+                            <td>F1-Score</td>
+                            <td id="comp-csv-f1">-</td>
+                            <td id="comp-mnist-f1">-</td>
+                        </tr>
+                        <tr>
+                            <td>ROC-AUC</td>
+                            <td id="comp-csv-roc">-</td>
+                            <td id="comp-mnist-roc">-</td>
+                        </tr>
+                        <tr>
+                            <td>Test Samples</td>
+                            <td id="comp-csv-samples">-</td>
+                            <td id="comp-mnist-samples">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Dataset Info -->
+            <div class="row">
+                <div class="card">
+                    <h3>📁 CSV Dataset Info</h3>
+                    <p><strong>Dataset:</strong> Titanic</p>
+                    <p><strong>Task:</strong> Binary Classification</p>
+                    <p id="csv-info-text"></p>
+                </div>
+                <div class="card">
+                    <h3>📁 MNIST Dataset Info</h3>
+                    <p><strong>Dataset:</strong> MNIST</p>
+                    <p><strong>Task:</strong> Multi-class Classification (10 digits)</p>
+                    <p id="mnist-info-text"></p>
+                </div>
+            </div>
+
+            <div class="upload-section">
+                <div class="section-header">
+                    <h3>⚡ Try It Live</h3>
+                    <p>Upload a CSV row file or an image and see the prediction immediately.</p>
+                </div>
+
+                <div class="upload-grid">
+                    <div class="upload-card">
+                        <h4>CSV File Prediction</h4>
+                        <p class="upload-note">Upload a CSV with columns: Pclass, Age, SibSp, Parch, Fare.</p>
+                        <input type="file" id="csv-file-input" class="file-input" accept=".csv,text/csv">
+                        <button type="button" class="btn btn-primary" id="csv-file-btn">Predict CSV File</button>
+                        <div id="csv-file-result" class="result-box"></div>
+                    </div>
+
+                    <div class="upload-card">
+                        <h4>MNIST Image Prediction</h4>
+                        <p class="upload-note">Upload a handwritten digit image and the model will classify it.</p>
+                        <input type="file" id="mnist-file-input" class="file-input" accept="image/*">
+                        <button type="button" class="btn btn-primary" id="mnist-file-btn">Predict Image</button>
+                        <div id="mnist-file-result" class="result-box"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 Assignment 1 - Logistic Regression | ML Course</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // Load stats from API
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                // CSV Stats
+                document.getElementById('csv-accuracy').textContent = 
+                    (data.csv.accuracy * 100).toFixed(2) + '%';
+                document.getElementById('csv-precision').textContent = 
+                    data.csv.precision.toFixed(4);
+                document.getElementById('csv-recall').textContent = 
+                    data.csv.recall.toFixed(4);
+                document.getElementById('csv-f1').textContent = 
+                    data.csv.f1_score.toFixed(4);
+                document.getElementById('csv-roc').textContent = 
+                    data.csv.roc_auc.toFixed(4);
+                
+                // MNIST Stats
+                document.getElementById('mnist-accuracy').textContent = 
+                    (data.mnist.accuracy * 100).toFixed(2) + '%';
+                document.getElementById('mnist-precision').textContent = 
+                    data.mnist.precision.toFixed(4);
+                document.getElementById('mnist-recall').textContent = 
+                    data.mnist.recall.toFixed(4);
+                document.getElementById('mnist-f1').textContent = 
+                    data.mnist.f1_score.toFixed(4);
+                document.getElementById('mnist-roc').textContent = 
+                    data.mnist.roc_auc.toFixed(4);
+                
+                // Comparison Table
+                document.getElementById('comp-csv-acc').textContent = 
+                    (data.csv.accuracy * 100).toFixed(2) + '%';
+                document.getElementById('comp-mnist-acc').textContent = 
+                    (data.mnist.accuracy * 100).toFixed(2) + '%';
+                document.getElementById('comp-csv-prec').textContent = 
+                    data.csv.precision.toFixed(4);
+                document.getElementById('comp-mnist-prec').textContent = 
+                    data.mnist.precision.toFixed(4);
+                document.getElementById('comp-csv-rec').textContent = 
+                    data.csv.recall.toFixed(4);
+                document.getElementById('comp-mnist-rec').textContent = 
+                    data.mnist.recall.toFixed(4);
+                document.getElementById('comp-csv-f1').textContent = 
+                    data.csv.f1_score.toFixed(4);
+                document.getElementById('comp-mnist-f1').textContent = 
+                    data.mnist.f1_score.toFixed(4);
+                document.getElementById('comp-csv-roc').textContent = 
+                    data.csv.roc_auc.toFixed(4);
+                document.getElementById('comp-mnist-roc').textContent = 
+                    data.mnist.roc_auc.toFixed(4);
+                document.getElementById('comp-csv-samples').textContent = 
+                    data.csv.test_samples;
+                document.getElementById('comp-mnist-samples').textContent = 
+                    data.mnist.test_samples;
+                
+                // Dataset Info
+                document.getElementById('csv-info-text').textContent = 
+                    'Test Samples: ' + data.csv.test_samples;
+                document.getElementById('mnist-info-text').textContent = 
+                    'Test Samples: ' + data.mnist.test_samples;
+                
+                // Plot confusion matrices
+                plotConfusionMatrices(data);
+                
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        function plotConfusionMatrices(data) {
+            // CSV Confusion Matrix (2x2)
+            const csv_cm = data.csv.confusion_matrix;
+            const csvTrace = {
+                z: csv_cm,
+                x: ['Did Not Survive', 'Survived'],
+                y: ['Did Not Survive', 'Survived'],
+                type: 'heatmap',
+                colorscale: 'Blues'
+            };
+            Plotly.newPlot('csv-cm', [csvTrace], {
+                title: 'CSV Confusion Matrix',
+                xaxis: { title: 'Predicted' },
+                yaxis: { title: 'Actual' }
+            });
+            
+            // MNIST Confusion Matrix (larger)
+            const mnist_cm = data.mnist.confusion_matrix;
+            const mnistTrace = {
+                z: mnist_cm,
+                type: 'heatmap',
+                colorscale: 'Viridis'
+            };
+            Plotly.newPlot('mnist-cm', [mnistTrace], {
+                title: 'MNIST Confusion Matrix',
+                xaxis: { title: 'Predicted Digit' },
+                yaxis: { title: 'Actual Digit' }
+            });
+        }
+        
+        // Load stats on page load
+        loadStats();
+    </script>
+</body>
+</html>
